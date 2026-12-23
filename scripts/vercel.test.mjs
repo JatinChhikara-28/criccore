@@ -13,7 +13,12 @@ it("uses the transaction endpoint on Vercel and preserves the original TLS setti
     });
   }
   expect(poolOptions(cloud,false).pool.connectionString).toBe(cloud);
-  expect(poolOptions(local,false)).toMatchObject({schema:"public",pool:{max:5}});
+  expect(()=>poolOptions(local,false)).toThrow();
+  expect(()=>poolOptions(cloud,false,true)).toThrow();
+  const fixture="postgresql://criccore_app:fixture@127.0.0.1:55432/criccore_test";
+  expect(poolOptions(fixture,false,true)).toMatchObject({schema:"public",pool:{max:5}});
+  expect(()=>poolOptions(fixture,true,true)).toThrow();
+  expect(()=>poolOptions(fixture,false)).toThrow();
 });
 
 it("rejects local, privileged and unverified connections on Vercel",()=>{

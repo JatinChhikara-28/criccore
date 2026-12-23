@@ -21,9 +21,9 @@ export default async function RootLayout({ children }) {
       <body>
         <ThemeProvider nonce={nonce} attribute="class" defaultTheme="light" enableSystem={false}
           storageKey="criccore-theme">
-          {["local","cloud"].includes(process.env.CRICCORE_MODE) &&
-            <div className="databaseBanner" data-mode={process.env.CRICCORE_MODE}>
-              {process.env.CRICCORE_MODE==="cloud"?"Supabase · LIVE DATA · Changes affect all scorers":"Local PostgreSQL · Development"}
+          {process.env.NODE_ENV==="development" &&
+            <div className="databaseBanner" data-mode="cloud">
+              Supabase · LIVE DATA · Changes affect all scorers
             </div>}
           <AdminVerification>{children}</AdminVerification>
         </ThemeProvider>

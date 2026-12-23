@@ -6,20 +6,9 @@ In the Supabase Table Editor, choose schema `criccore`, open `User` and match yo
 
 Open the shield icon or `/admin`. The dashboard spans all scorers. Match, series and tournament pages also show deletion controls on the administrator's own records. Permanent deletion requires recent verification, a separate record-specific email code and typed `DELETE`. Check the scorer ID, record ID, title, date and affected counts. If anything changes, close and review again. Each email code expires after ten minutes or five failed attempts. Requesting another code is subject to email limits.
 
-## Choose the database on Windows
+## Connect to Supabase
 
-| Command | Dashboard | Protected profile under `%LOCALAPPDATA%\CricCore\postgres17` |
-| --- | --- | --- |
-| `npm run dev:local` | http://localhost:3000/admin | `local.env` |
-| `npm run admin:cloud` | http://localhost:3100/admin | `supabase.env` |
-
-The two databases are independent. Refresh reads only the selected database. Check the banner before editing. The cloud command builds a separate copy of the full app bound to loopback. Any changes there affect live Supabase records. Keep port 3100 private. Each launch uses its own session cookie name and leaves `.env.local` unchanged.
-
-The cloud command checks that the verified, active account for `ADMIN_USER_ID` has the same email locally and in Supabase. If IDs differ, set `CLOUD_ADMIN_USER_ID` to the verified Supabase account ID in `.env.local` to select it explicitly. Append `-- --check` to either command to validate the profile without launching Next.js. For Google sign-in on port 3100, add `http://localhost:3100` and `http://localhost:3100/api/google` as an additional origin and redirect URI.
-
-Deletion is immediate. Deleting a competition removes its fixtures, group and squad assignments and all associated matches, including locked rounds. Deleting one match clears its scoring history, awards, spectator links and lineup snapshots. Its original competition fixture reopens for replay. Individual locked results cannot be deleted. Player and team library entries remain. Rankings and career totals use the remaining finished matches.
-
-There is no deletion audit table or trash. Existing backups, provider email history and infrastructure logs have their own retention periods. Scorers can still close their own account using the separate account-removal flow.
+Run `npm run dev` and open [the admin dashboard](http://localhost:3000/admin). All changes affect live Supabase records. The app reads `POSTGRES_URL` from the Git-ignored `.env.local` file. Use the restricted application URL from the protected `supabase.env` profile. Configure the same setting separately in [Vercel Production](../deploy/vercel.md). Never import the entire environment.
 
 ## Use the admin dashboard
 

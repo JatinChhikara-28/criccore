@@ -6,13 +6,11 @@ The application needs a running Next.js server for sessions, API writes and live
 
 ## Develop on Windows
 
-Use Node 22.15 and PostgreSQL 17 with the [local database profile](../local-postgres.md). Confirm the migration target is local. From the project root on a fresh checkout, run these commands in PowerShell.
+Use Node 22.15 and configure the restricted Supabase connection in `.env.local`. From a fresh checkout run the following commands in PowerShell.
 
 ```powershell
 npm.cmd ci
-npm.cmd run pg:start
 npm.cmd run db:generate
-npm.cmd run db:migrate
 npm.cmd run dev
 ```
 

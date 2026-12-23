@@ -30,7 +30,7 @@ Suppose Mira plays for Blue on Saturday and Green on Sunday. Add the same `Playe
 
 Local and hosted records do not sync automatically. Check the target without printing the connection string. `POSTGRES_URL` selects the application connection. [Prisma configuration](../../prisma.config.mjs) uses `POSTGRES_MIGRATION_URL` for schema changes.
 
-On the configured Windows machine, run `npm.cmd run pg:start` followed by `npm.cmd run pg:studio` or `npm.cmd run pg:dbeaver` to inspect local tables. See [local PostgreSQL](../local-postgres.md) for the protected profile and setup.
+Open Supabase Table Editor and select schema `criccore` to inspect live data. The [local PostgreSQL setup](../local-postgres.md) is reserved for tests, legacy data and recovery.
 
 ## Schema changes and recovery
 

@@ -59,20 +59,18 @@ Nikhil Das is unbeaten on 24 off 10. Switch innings to see how Falcons set the t
 The local scripts target **Windows PowerShell, Node.js 22.15, npm and PostgreSQL 17**. Browser tests also use Microsoft Edge. The first build needs network access for Google Fonts.
 
 1. From the project root, run `npm.cmd ci`.
-2. Follow the [Windows PostgreSQL guide](docs/local-postgres.md) to configure the local database and roles. Check that the migration target is your development database.
+2. Set `POSTGRES_URL` in `.env.local` to the restricted Supabase pooler connection described in [deployment settings](deploy/vercel.md).
 3. Configure [email delivery and Google sign-in](docs/ACCOUNTS.md). Keep local credentials in `.env.local` and the protected database profile.
 4. Start the app.
 
 ```powershell
-npm.cmd run pg:start
 npm.cmd run db:generate
-npm.cmd run db:migrate
 npm.cmd run dev
 ```
 
 Open [CricCore on localhost](http://localhost:3000), choose **Profile → Create account**, verify your email and select **New match**.
 
-On the configured Windows machine, use `npm run dev:local` for local data or `npm run admin:cloud` for [live Supabase administration](http://localhost:3100/admin). Check the database banner before changing records. See [database selection and verification](docs/ACCOUNTS.md#choose-the-database-on-windows).
+[Admin dashboard](http://localhost:3000/admin) and development use live Supabase data. Only isolated tests and recovery tooling need local PostgreSQL. See [account setup](docs/ACCOUNTS.md).
 
 <details>
 <summary><strong>Share a local production build through ngrok</strong></summary>

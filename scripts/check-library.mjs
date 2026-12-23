@@ -17,7 +17,7 @@ const inbox=new Map();
 const admin=process.argv.includes("--admin") ? await db.user.create({data:{email:emails[1],verifiedAt:new Date()}}) : null;
 const server = spawn(process.execPath,["--require","./scripts/test-providers.cjs","node_modules/next/dist/bin/next","start","-H","127.0.0.1","-p","3422"],{
   stdio:["ignore","inherit","inherit","ipc"],windowsHide:true,env:{...process.env,
-    ADMIN_USER_ID:admin ? String(admin.id) : "",CLOUDINARY_URL:"cloudinary://123:fixture@criccore-test",
+    CRICCORE_TEST_DB:"1",ADMIN_USER_ID:admin ? String(admin.id) : "",CLOUDINARY_URL:"cloudinary://123:fixture@criccore-test",
     POSTGRES_URL:testUrl,RESEND_API_KEY:"test-only",RESEND_FROM:"test@example.invalid",APP_URL:base,GOOGLE_CLIENT_ID:"test-client",
     GOOGLE_CLIENT_SECRET:"test",AUTH_CODE_SECRET:randomUUID()}});
 server.on("message",m=>{if(m.email) inbox.set(m.email,m.code);});
