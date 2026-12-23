@@ -1,0 +1,31 @@
+.library { max-width:1080px; overflow-wrap:anywhere; }
+.library main.access, .columns-grid { display:grid; grid-template-columns:minmax(0,1.25fr) minmax(340px,1fr); gap:18px; }
+.library .columns-grid { grid-template-columns:minmax(0,2fr) minmax(0,3fr); align-items:start; }
+.library .access .ribbed { display:flex; align-items:center; }
+.library .access .cricket-ball { width:40%; top:50%; right:1%; }
+.library .access p { margin-top:20px; max-width:55%; }
+.library h1 { font-size:clamp(30px,4vw,52px); line-height:1.1; font-weight:600; letter-spacing:-.04em; margin:12px 0; }
+.library .editor { display:grid; gap:18px; width:min(100%,580px); margin:auto; padding:clamp(18px,3vw,38px); }
+.library .editor h2 { font-size:24px; }
+.library :is(input:not([type=checkbox]),textarea,select) { width:100%; min-width:0; display:block; padding:12px 15px; border-radius:15px; border:1px solid #8492cc66; margin-block:6px; font-size:16px; }
+.library input[type=checkbox] { width:17px; height:17px; accent-color:#1f4fff; }
+.library input::file-selector-button { background:#dce3ff; color:#0b1e7a; border-radius:30px; padding:5px 10px; margin-right:8px; cursor:pointer; }
+.library small { display:block; color:var(--muted); font-size:12px; }
+.library [role=alert] { background:#ffe6dc; color:#862d0a; padding:12px; border-radius:12px; }
+.library .line:not([hidden]) { display:flex; gap:12px; align-items:center; text-align:left; width:100%; cursor:pointer; padding-block:13px; border-bottom:1px solid var(--line); }
+.library .line:hover { background-color:#94a9ff18; }
+.library .line > :is(svg,img), .initials { flex-shrink:0; }
+.library .line > small { max-width:35%; }
+.library .initials { display:grid; place-items:center; width:40px; height:40px; border-radius:50%; background:hsl(var(--tone) 75% 91%); color:hsl(var(--tone) 65% 25%); font-weight:600; text-transform:uppercase; }
+.library .panel-head { flex-wrap:wrap; margin-bottom:18px; }
+.library .primary { padding:11px 18px; }
+.library .meta { margin-block:16px; }
+.library .roster { max-height:45vh; overflow:auto; }
+.library button:disabled { opacity:.55; cursor:wait; }
+@media(max-width:780px) {
+  .library main.access, .library .columns-grid { grid-template-columns:minmax(0,1fr); }
+  .library .access .cricket-ball { width:min(40%,180px); }
+  .library .access .ribbed { padding:22px; }
+  .library .access p { margin-top:10px; }
+  .library .panel-head h2 { width:100%; }
+}

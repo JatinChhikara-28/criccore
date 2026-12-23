@@ -1,0 +1,41 @@
+.rankingRules p {margin-top:12px;max-width:95ch}
+.ratingBadge {display:inline-block;background:#dce3ff;color:#0b1e7a;padding:6px 12px;font-size:12px;border-radius:99px}
+.playerStats .ratingBadge {float:right;margin-bottom:6px}
+.playerStats .profileBody {clear:both}
+.rankHero h2,.podium button {display:flex;align-items:center;gap:12px}
+.podium,.rankGrid {display:grid;gap:14px}
+.podium {margin-top:18px;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr))}
+.podium button {padding:18px;border-radius:20px;text-align:left;overflow-wrap:anywhere}
+.podium button:hover {background:#ffffff38}
+.podium strong {display:block;font-size:23px;letter-spacing:-.03em}
+.gauge {background:conic-gradient(#2bd49a var(--rating),#ffffff36 0);padding:7px;border-radius:50%;flex:none}
+.gauge b {display:grid;place-items:center;background:#07124a;width:72px;height:72px;border-radius:50%;font-size:24px}
+.rankGrid {grid-template-columns:1.15fr 1fr;align-items:start}
+.rankList {margin-top:16px;max-height:420px;overflow:auto}
+.rankList>* {display:grid;grid-template-columns:48px 1fr 72px 66px;align-items:center;width:100%;padding:12px;text-align:left;border-bottom:1px solid var(--line);overflow-wrap:anywhere}
+.rankList button:hover {background:#899fff22}
+.rankList button[aria-pressed=true] {color:white;background:#1f4fff;border-radius:14px}
+.rankList strong,.rankList span:last-child {text-align:right}
+.rankDetail {overflow-wrap:anywhere}
+.rankDetail .label {margin:20px 0 8px}
+.rankDetail .statRow strong {font-size:20px}
+.rankDetail .statBars {margin-top:10px;background:linear-gradient(transparent,#899fff19);border-radius:12px}
+.rankDetail .statBars span {background:#93a6ff}
+.rankDetail .statBars button[aria-pressed=true] span {background:#1f4fff}
+.ratingPart {display:grid;grid-template-columns:90px auto 94px;align-items:center;gap:8px;margin-block:10px;font-size:13px}
+.ratingPart progress {width:100%;min-width:0;appearance:none;height:8px;border:0;border-radius:20px;overflow:hidden;background:#94a9ff40}
+.ratingPart progress::-webkit-progress-bar {background:transparent}
+.ratingPart progress::-webkit-progress-value {background:#1f4fff;border-radius:20px}
+.ratingPart progress::-moz-progress-bar {background:#1f4fff;border-radius:20px}
+.rankAwards {display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.rankAwards span {padding:4px 10px;background:#2bd49a;color:#07124a;font-weight:600;font-size:12px;border-radius:24px}
+.ratingPart b {text-align:right;font-variant-numeric:tabular-nums}
+@media(max-width:850px){.rankGrid {grid-template-columns:minmax(0,1fr)}}
+@media(max-width:550px){
+ .rankList>* {grid-template-columns:38px 1fr 60px 46px;padding:10px 4px}
+ .rankList .label {font-size:9px}
+ .podium button {padding:10px}
+ .gauge b {width:54px;height:54px;font-size:19px}
+ .playerStats .ratingBadge {float:none}
+ .ratingPart {grid-template-columns:80px auto 80px;font-size:12px}
+}

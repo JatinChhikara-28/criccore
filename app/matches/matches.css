@@ -1,0 +1,40 @@
+.archiveScore {display:flex;gap:8px;flex-wrap:wrap;margin-block:8px}
+.archiveScore span {background:#899fff1a;border-radius:14px;padding:6px 12px;overflow-wrap:anywhere}
+.archiveScore strong {font-variant-numeric:tabular-nums;margin-left:6px}
+.matches fieldset,.matches .pair,.matches .settings {
+  display:grid;
+  gap:16px;
+  min-width:0;
+}
+.matches .pair { grid-template-columns:repeat(2,minmax(0,1fr)); }
+.matches .settings { grid-template-columns:repeat(auto-fit,minmax(145px,1fr)); }
+.matches .squad { display:flex; flex-direction:column; gap:8px; }
+.matches .squad .panel-head { margin:0; }
+.matches .count { background:#dce3ff; color:#0b1e7a; padding:5px 12px; border-radius:99px; font-size:12px; }
+.matches .choices { display:flex; gap:10px; flex-wrap:wrap; margin-block:16px; }
+.matches .choices :is(button,label) { display:flex; align-items:center; gap:8px; border:1px solid #899fff55; padding:10px 16px; border-radius:24px; overflow-wrap:anywhere; }
+.matches .choices button[aria-pressed=true] { background:#1f4fff; color:white; }
+.matches .choices button:hover { box-shadow:0 0 0 2px #899fff77; }
+.matches .roster { max-height:260px; }
+.matches .line:has(:disabled), .matches input:read-only:not([type=checkbox]) { opacity:.65; }
+.matches summary { cursor:pointer; font-size:18px; }
+.matches summary small { margin-top:6px; }
+.matches details p { margin-top:12px; }
+.matches article.card a.glass {
+  /* Tint the shared glass layer where the ribbed hero isn't behind it. */
+  background-color:rgb(7 27 94 / 94%);
+  color:white;
+}
+.dark .matches article.card a.glass {
+  background-color:rgb(23 48 128 / 70%);
+  box-shadow:inset 0 1px #ffffff30, 0 8px 24px #02072045;
+}
+.matches article.card a.glass:hover { filter:brightness(1.12); }
+.matches [role=status] { background:#d8faef; color:#07563e; border-radius:16px; padding:16px; }
+@media(max-width:720px) {
+  .matches .pair { grid-template-columns:minmax(0,1fr); }
+  .matches .panel-head h2 { width:auto; }
+  .matches .settings { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .matches .settings label { min-width:0; }
+  .matches .choices button { padding:9px 13px; }
+}

@@ -1,11 +1,28 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
-  /* config options here */
+  distDir: ".next-postgres",
+  poweredByHeader:false,
+  async headers(){
+    return [{source:"/:path*",headers:[
+      {key:"X-Content-Type-Options",value:"nosniff"},
+      {key:"X-Frame-Options",value:"DENY"},
+      {key:"Referrer-Policy",value:"no-referrer"},
+      {key:"Permissions-Policy",value:"camera=(), microphone=(), geolocation=(), payment=()"},
+    ]}];
+  },
+  async redirects() {
+    if (process.env.APP_URL !== "http://localhost:3000") return [];
+    return [{
+      source: "/:path*",
+      has: [{ type: "header", key: "host", value: "127[.]0[.]0[.]1:3000" }],
+      destination: "http://localhost:3000/:path*",
+      permanent: false,
+    }];
+  },
   experimental: {
     agentFeedback: true,
   },
-  cacheComponents: true,
-  partialPrefetching: true,
+  // Per-response CSP nonces require dynamically rendered HTML.
   reactCompiler: true,
   turbopack: {
     rules: {

@@ -1,0 +1,24 @@
+.accountBox form,.accountBox h3,.accountBox p,.accountTabs {margin-top:16px}
+.accountBox form {max-width:560px;display:grid;gap:12px}
+.accountBox h3 {font-weight:600}
+.accountTabs {display:flex;flex-wrap:wrap;gap:7px}
+.accountTabs button {border-radius:30px;padding:9px 16px;background:#899fff1c;border:1px solid var(--line)}
+.library .googleAction {
+  display:flex;align-items:center;justify-content:center;gap:12px;
+  width:100%;min-height:48px;padding:8px 16px;border-radius:99px;
+  background:#dce3ff;color:#0a0b10;border:1px solid #1f4fff18;font-weight:600;
+  transition:background-color .18s,box-shadow .18s,transform .18s;
+}
+.googleIcon {display:grid;place-items:center;background:white;border-radius:50%;width:30px;height:30px;flex:none}
+.dark .library .googleAction {background:#ffffff18;color:white;border-color:#ffffff40;backdrop-filter:blur(22px)}
+@media(hover:hover) {
+  .library .googleAction:enabled:hover {background-color:#cdd7ff;box-shadow:var(--shadow);transform:translateY(-1px)}
+  .dark .library .googleAction:enabled:hover {background-color:#ffffff2b}
+}
+.accountTabs button[aria-pressed=true] {background:#1f4fff;color:white}
+.accountBox .danger {background:#9a2e15;color:white}
+.accountNotice {margin:0 0 12px;background:#dce3ff;color:#0b1e7a;padding:14px 20px;border-radius:18px}
+.accountBox .line button {color:var(--text);text-decoration:underline}
+.accountBox [role=status] {font-weight:600}
+.accountBox input[type=checkbox] {vertical-align:middle}
+@media(max-width:580px){.accountBox .line {flex-wrap:wrap}.accountBox .line>small{max-width:100%}}

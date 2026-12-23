@@ -1,0 +1,438 @@
+generator client {
+  provider = "prisma-client-js"
+  output   = "../generated/pg-client"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Format {
+  SERIES
+  GROUPS
+  ROUND_ROBIN
+  DOUBLE_ROBIN
+  KNOCKOUT
+}
+
+enum Status {
+  SCHEDULED
+  LIVE
+  INTERVAL
+  FINISHED
+  ABANDONED
+}
+
+enum Discipline {
+  BATTING
+  BOWLING
+  ALL_ROUNDER
+  FIELDING
+}
+
+enum ExitKind {
+  CAUGHT
+  LBW
+  BOWLED
+  RUN_OUT
+  HIT_WICKET
+  RETIRED_OUT
+  RETIRED_HURT
+}
+
+enum FieldAction {
+  CATCH
+  DROP
+  RUN_OUT
+}
+
+model User {
+  id             Int           @id @default(autoincrement())
+  email          String        @unique @db.VarChar(254)
+  passwordHash   String?
+  verifiedAt     DateTime?
+  googleId       String?       @unique @db.VarChar(255)
+  displayName    String?       @db.VarChar(80)
+  avatar         Bytes?
+  avatarUrl      String?
+  avatarPublicId String?
+  logins         LoginEvent[]
+  createdAt      DateTime      @default(now())
+  sessions       Session[]
+  teams          Team[]
+  players        Player[]
+  competitions   Competition[]
+  matches        Match[]
+  links          ShareLink[]
+}
+
+model Session {
+  id        String   @unique @default(uuid()) @db.Char(36)
+  createdAt DateTime @default(now())
+  device    String   @default("Unknown browser")
+  tokenHash String   @id @db.Char(64)
+  userId    Int
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  expiresAt DateTime
+
+  @@index([userId, expiresAt])
+}
+
+model LoginEvent {
+  id        Int      @id @default(autoincrement())
+  userId    Int
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+  device    String
+  method    String
+
+  @@index([userId, createdAt])
+}
+
+model EmailChallenge {
+  key      String   @id @db.Char(64)
+  userId   Int?
+  hash     String   @db.Char(64)
+  expires  DateTime
+  attempts Int      @default(0)
+}
+
+model AuthLimit {
+  key     String   @id @db.Char(64)
+  expires DateTime
+  count   Int
+
+  @@index([expires])
+}
+
+model ShareLink {
+  tokenHash String    @id @db.Char(64)
+  ownerId   Int
+  owner     User      @relation(fields: [ownerId], references: [id])
+  matchId   Int?
+  match     Match?    @relation(fields: [ownerId, matchId], references: [ownerId, id], onDelete: Restrict)
+  rankings  Boolean   @default(false)
+  createdAt DateTime  @default(now())
+  expiresAt DateTime?
+  revokedAt DateTime?
+  @@index([ownerId, matchId])
+}
+
+enum PlayerRole {
+  BATTER
+  BOWLER
+  ALL_ROUNDER
+  WICKET_KEEPER
+  FIELDER
+}
+
+model Player {
+  id             Int           @id @default(autoincrement())
+  ownerId        Int
+  owner          User          @relation(fields: [ownerId], references: [id])
+  name           String
+  role           PlayerRole    @default(ALL_ROUNDER)
+  avatar         Bytes?
+  avatarUrl      String?
+  avatarPublicId String?
+  teams          TeamPlayer[]
+  appearances    MatchPlayer[]
+  rankings       Ranking[]
+
+  @@unique([ownerId, id])
+  @@index([ownerId, name])
+}
+
+model Team {
+  id      Int               @id @default(autoincrement())
+  ownerId Int
+  owner   User              @relation(fields: [ownerId], references: [id])
+  name    String
+  roster  TeamPlayer[]
+  entries CompetitionTeam[]
+  matches MatchTeam[]
+
+  @@unique([ownerId, id])
+  @@unique([ownerId, name])
+}
+
+model TeamPlayer {
+  ownerId  Int
+  teamId   Int
+  playerId Int
+  team     Team   @relation(fields: [ownerId, teamId], references: [ownerId, id])
+  player   Player @relation(fields: [ownerId, playerId], references: [ownerId, id])
+
+  @@id([teamId, playerId])
+  @@index([ownerId, playerId])
+  @@index([ownerId, teamId])
+}
+
+// Series and tournaments share the same fixture and roster structure.
+model Competition {
+  id             Int               @id @default(autoincrement())
+  ownerId        Int
+  owner          User              @relation(fields: [ownerId], references: [id])
+  name           String
+  format         Format
+  matchCount     Int
+  overs          Int
+  playersPerSide Int
+  points         Json?
+  fixtures       Fixture[]
+  createdAt      DateTime          @default(now())
+  teams          CompetitionTeam[]
+  groups         TournamentGroup[]
+  matches        Match[]
+
+  @@unique([ownerId, id])
+  @@index([ownerId, createdAt])
+}
+
+model TournamentGroup {
+  id            Int               @id @default(autoincrement())
+  competitionId Int
+  competition   Competition       @relation(fields: [competitionId], references: [id])
+  name          String
+  teams         CompetitionTeam[]
+
+  @@unique([competitionId, id])
+  @@unique([competitionId, name])
+}
+
+model CompetitionTeam {
+  squad         Json?
+  ownerId       Int
+  competitionId Int
+  teamId        Int
+  groupId       Int?
+  competition   Competition      @relation(fields: [ownerId, competitionId], references: [ownerId, id])
+  team          Team             @relation(fields: [ownerId, teamId], references: [ownerId, id])
+  group         TournamentGroup? @relation(fields: [competitionId, groupId], references: [competitionId, id], onDelete: Restrict)
+
+  @@id([competitionId, teamId])
+  @@unique([ownerId, competitionId, teamId])
+  @@index([competitionId, groupId])
+  @@index([ownerId, teamId])
+}
+
+model Fixture {
+  stage         Int         @default(0)
+  label         String?
+  competitionId Int
+  number        Int
+  homeId        Int
+  awayId        Int
+  scheduledAt   DateTime
+  venue         String
+  format        MatchFormat
+  overs         Int
+  abandoned     Boolean     @default(false)
+  revision      Int         @default(0)
+  competition   Competition @relation(fields: [competitionId], references: [id])
+
+  @@id([competitionId, number])
+}
+
+enum MatchFormat {
+  T5
+  T10
+  T20
+  ODI
+  CUSTOM
+}
+
+enum TossDecision {
+  BAT
+  BOWL
+}
+
+model Match {
+  id            Int           @id @default(autoincrement())
+  ownerId       Int
+  owner         User          @relation(fields: [ownerId], references: [id])
+  competitionId Int?
+  competition   Competition?  @relation(fields: [ownerId, competitionId], references: [ownerId, id], onDelete: Restrict)
+  number        Int?
+  overs         Int
+  format        MatchFormat   @default(CUSTOM)
+  ballsPerOver  Int           @default(6)
+  widePenalty   Int           @default(1)
+  noBallPenalty Int           @default(1)
+  freeHit       Boolean       @default(true)
+  bowlerLimit   Int?
+  lastMan       Boolean       @default(false)
+  tossSide      Int?
+  decision      TossDecision?
+  virtualToss   Boolean       @default(false)
+  superOver     Boolean       @default(false)
+  locked        Boolean       @default(false)
+  tournament    Boolean       @default(false)
+  scheduledAt   DateTime      @default(now())
+  finishedAt    DateTime?
+  status        Status        @default(SCHEDULED)
+  result        String?
+  revision      Int           @default(0)
+  changes       ScoreChange[]
+  teams         MatchTeam[]
+  innings       Innings[]
+  links         ShareLink[]
+
+  @@unique([ownerId, id])
+  @@unique([competitionId, number])
+  @@index([ownerId, scheduledAt])
+  @@index([ownerId, competitionId])
+}
+
+// Append-only scoring commands preserve edits and redo across sessions.
+model ScoreChange {
+  matchId   Int
+  revision  Int
+  command   Json
+  createdAt DateTime @default(now())
+  match     Match    @relation(fields: [matchId], references: [id])
+
+  @@id([matchId, revision])
+}
+
+model MatchTeam {
+  ownerId Int
+  matchId Int
+  teamId  Int
+  side    Int
+  name    String
+  match   Match         @relation(fields: [ownerId, matchId], references: [ownerId, id])
+  team    Team          @relation(fields: [ownerId, teamId], references: [ownerId, id])
+  players MatchPlayer[]
+  batting Innings[]
+
+  @@id([matchId, teamId])
+  @@unique([matchId, side])
+  @@unique([ownerId, matchId, teamId])
+  @@index([ownerId, teamId])
+}
+
+model MatchPlayer {
+  ownerId   Int
+  matchId   Int
+  teamId    Int
+  playerId  Int
+  name      String
+  team      MatchTeam         @relation(fields: [ownerId, matchId, teamId], references: [ownerId, matchId, teamId])
+  player    Player            @relation(fields: [ownerId, playerId], references: [ownerId, id])
+  faced     Delivery[]        @relation("Striker")
+  partnered Delivery[]        @relation("Partner")
+  bowled    Delivery[]        @relation("Bowler")
+  exits     Dismissal[]
+  fielding  FieldingEvent[]
+  stats     PlayerMatchStats?
+
+  @@id([matchId, playerId])
+  @@index([ownerId, matchId, teamId])
+  @@index([ownerId, playerId])
+}
+
+model Innings {
+  matchId       Int
+  number        Int
+  battingTeamId Int
+  match         Match      @relation(fields: [matchId], references: [id])
+  battingTeam   MatchTeam  @relation(fields: [matchId, battingTeamId], references: [matchId, teamId])
+  endedAt       DateTime?
+  deliveries    Delivery[]
+
+  @@id([matchId, number])
+  @@index([matchId, battingTeamId])
+}
+
+// Sequence includes illegal balls and between-ball retirements. Undo marks
+// an event void so its original position and request ID remain auditable.
+model Delivery {
+  id         Int             @id @default(autoincrement())
+  matchId    Int
+  inningsNo  Int
+  sequence   Int
+  requestId  String          @unique @default(uuid()) @db.Char(36)
+  innings    Innings         @relation(fields: [matchId, inningsNo], references: [matchId, number])
+  strikerId  Int
+  partnerId  Int?
+  bowlerId   Int
+  striker    MatchPlayer     @relation("Striker", fields: [matchId, strikerId], references: [matchId, playerId])
+  partner    MatchPlayer?    @relation("Partner", fields: [matchId, partnerId], references: [matchId, playerId])
+  bowler     MatchPlayer     @relation("Bowler", fields: [matchId, bowlerId], references: [matchId, playerId])
+  isBall     Boolean         @default(true)
+  runs       Int             @default(0)
+  wides      Int             @default(0)
+  noBalls    Int             @default(0)
+  byes       Int             @default(0)
+  legByes    Int             @default(0)
+  boundary   Boolean         @default(false)
+  recordedAt DateTime        @default(now())
+  voidedAt   DateTime?
+  dismissal  Dismissal?
+  fielding   FieldingEvent[]
+
+  @@unique([matchId, inningsNo, sequence])
+  @@unique([matchId, id])
+  @@index([matchId, bowlerId])
+  @@index([matchId, partnerId])
+  @@index([matchId, strikerId])
+}
+
+model Dismissal {
+  deliveryId Int         @id
+  matchId    Int
+  playerId   Int
+  kind       ExitKind
+  delivery   Delivery    @relation(fields: [matchId, deliveryId], references: [matchId, id])
+  batter     MatchPlayer @relation(fields: [matchId, playerId], references: [matchId, playerId])
+
+  @@unique([matchId, deliveryId])
+  @@index([matchId, playerId])
+}
+
+model FieldingEvent {
+  deliveryId Int
+  matchId    Int
+  playerId   Int
+  action     FieldAction
+  delivery   Delivery    @relation(fields: [matchId, deliveryId], references: [matchId, id])
+  fielder    MatchPlayer @relation(fields: [matchId, playerId], references: [matchId, playerId])
+
+  @@id([deliveryId, playerId, action])
+  @@index([matchId, deliveryId])
+  @@index([matchId, playerId])
+}
+
+// Rebuildable from non-voided events. Store legal ball counts, never decimal overs.
+model PlayerMatchStats {
+  matchId     Int
+  playerId    Int
+  appearance  MatchPlayer @relation(fields: [matchId, playerId], references: [matchId, playerId])
+  batted      Boolean     @default(false)
+  runs        Int         @default(0)
+  ballsFaced  Int         @default(0)
+  out         Boolean     @default(false)
+  ballsBowled Int         @default(0)
+  conceded    Int         @default(0)
+  wickets     Int         @default(0)
+  catches     Int         @default(0)
+  drops       Int         @default(0)
+  runOuts     Int         @default(0)
+
+  @@id([matchId, playerId])
+  @@index([playerId, matchId])
+}
+
+model Ranking {
+  ownerId    Int
+  playerId   Int
+  player     Player     @relation(fields: [ownerId, playerId], references: [ownerId, id])
+  discipline Discipline
+  score      Int
+  updatedAt  DateTime   @updatedAt
+
+  @@id([playerId, discipline])
+  @@index([ownerId, discipline, score])
+  @@index([ownerId, playerId])
+}

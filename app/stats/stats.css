@@ -1,0 +1,67 @@
+.statistics main {grid-template-columns:minmax(0,1fr)}
+.statistics h1 {font-size:32px;font-weight:600;letter-spacing:-.05em}
+.statistics .accent {color:#1f4fff}
+.dark .statistics .accent {color:#aabaff}
+.statRow,.statTabs,.statRead,.recentStats a {display:flex;align-items:center;gap:10px}
+.statRow {justify-content:space-between;flex-wrap:wrap}
+.statTabs {gap:2px;flex-wrap:wrap;background:#899fff18;border-radius:22px;padding:4px}
+.statistics :is(input,select,.statTabs button,.statFilters button,.trend button.glass) {
+  border-radius:24px;padding:9px 14px;min-width:0;max-width:100%;font-size:14px;font-weight:500;text-transform:none
+}
+.statTabs button[aria-pressed=true] {color:white;background:#0a0b10}
+.dark .statTabs button[aria-pressed=true] {background:#1f4fff}
+.statistics :is(input,select) {background:#899fff16;border:1px solid var(--line);color:var(--text)}
+.statistics option {background:white;color:#0a0b10}
+.dark .statistics input {color-scheme:dark}
+.statFilters,.statPicks,.paired,.profileBody,.statRecentGrid,.playerStats dl {display:grid;gap:14px}
+.statFilters {grid-template-columns:repeat(6,minmax(0,1fr)) auto;align-items:end;margin-top:16px}
+.statFilters button {color:#1f4fff;background:#dce3ff}
+.statPicks,.paired,.profileBody {grid-template-columns:repeat(2,minmax(0,1fr))}
+.statistics label {display:grid;gap:5px;min-width:0;font-size:12px;color:var(--muted);text-transform:capitalize}
+.statPicks label {grid-template-columns:auto minmax(0,1fr);align-items:center;gap:12px}
+.statPicks select {background:var(--surface);box-shadow:var(--shadow)}
+.playerStats {overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+.playerStats h2 {font-size:26px}
+.playerStats :is(dt,small,div>span) {color:var(--muted);font-size:12px}
+.profileBody,.recentStats,.statScroll {margin-top:16px}
+.paired .profileBody {grid-template-columns:minmax(0,1fr)}
+.playerStats dl {grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.playerStats dl div {padding:12px;background:#899fff11;border-radius:14px;display:grid;align-content:center}
+.playerStats dd {font-weight:600;font-size:22px;letter-spacing:-.04em}
+.statistics .trend {min-width:0;padding:20px;border-radius:18px;display:flex;flex-direction:column;justify-content:space-between;gap:8px}
+.trend select,.trend button.glass {color:white;border:1px solid #fff5;background:#ffffff19}
+.statRead strong {font-size:46px;letter-spacing:-.05em}
+.statRead span {color:white!important}
+.statRead a {margin-left:auto}
+.statBars {display:flex;gap:3px;overflow-x:auto;flex-direction:row-reverse;height:100px;align-items:stretch}
+.statBars button {flex:1 0 24px;display:flex;align-items:end;justify-content:center}
+.statBars span {width:min(80%,52px);border-radius:20px;background:#dce3ffb8;transition:height .25s}
+.statBars button[aria-pressed=true] span {background:#2bd49a}
+.statRecentGrid {grid-template-columns:repeat(auto-fit,minmax(min(100%,350px),1fr))}
+.recentStats a {padding:10px 0;border-bottom:1px solid var(--line)}
+.recentStats a:hover,.statScroll tr:hover,.statScroll tr[data-chosen=true] {background:#899fff1a}
+.recentStats b {margin-left:auto;white-space:nowrap}
+.statScroll {overflow:auto;max-height:460px}
+.statScroll table {white-space:nowrap;width:100%;text-align:right;font-variant-numeric:tabular-nums}
+.statScroll :is(th,td) {padding:12px;border-bottom:1px solid var(--line)}
+.statScroll th,.statScroll tr>:first-child {position:sticky;background:white}
+.dark .statScroll :is(th,tr>:first-child) {background:#101e50}
+.statScroll th {top:0;z-index:1}
+.statScroll tr>:first-child {left:0;text-align:left;font-weight:600;white-space:normal;overflow-wrap:anywhere;min-width:106px;max-width:150px}
+.statScroll th:first-child {z-index:2}
+.statistics details {margin-top:16px;font-size:13px;color:var(--muted)}
+.statistics summary {cursor:pointer}
+@media(max-width:1050px){
+ .statFilters {grid-template-columns:repeat(3,minmax(0,1fr))}
+ .profileBody {grid-template-columns:minmax(0,1fr)}
+ .paired dl {grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media(max-width:760px){
+ .statFilters,.playerStats dl,.paired dl {grid-template-columns:repeat(2,minmax(0,1fr))}
+ .paired,.statPicks {grid-template-columns:minmax(0,1fr)}
+ .statistics .trend {padding:12px}
+ .statTabs {display:grid;grid-template-columns:1fr 1fr;width:100%}
+ .statistics .statTabs button {padding:8px}
+ .recentStats a {gap:5px;font-size:12px}
+ .recentStats small {white-space:nowrap;font-size:10px}
+}

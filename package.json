@@ -3,21 +3,73 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "dev": "next dev",
-    "build": "next build",
+    "predev": "node scripts/local-postgres.mjs auto",
+    "prestart": "node scripts/local-postgres.mjs auto",
+    "preshare": "node scripts/local-postgres.mjs auto",
+    "pg:start": "node scripts/local-postgres.mjs start",
+    "pg:backup": "node scripts/pg-backup.mjs backup",
+    "pg:verify": "node scripts/pg-backup.mjs verify",
+    "pg:studio": "node scripts/local-postgres.mjs studio",
+    "pg:dbeaver": "node scripts/local-postgres.mjs dbeaver",
+    "db:start": "powershell.exe -NoProfile -File scripts/start-db.ps1",
+    "db:backup": "powershell.exe -NoProfile -File scripts/database.ps1 backup",
+    "db:verify": "powershell.exe -NoProfile -File scripts/database.ps1 verify",
+    "db:restore": "powershell.exe -NoProfile -File scripts/database.ps1 restore",
+    "db:stop": "powershell.exe -NoProfile -File scripts/database.ps1 stop",
+    "db:status": "powershell.exe -NoProfile -File scripts/database.ps1 status",
+    "db:schedule": "powershell.exe -NoProfile -File scripts/database.ps1 schedule",
+    "db:generate": "prisma generate",
+    "db:migrate": "prisma migrate deploy",
+    "db:migrate:test": "node scripts/migrate-test.mjs",
+    "db:check": "node scripts/check-db.mjs",
+    "test": "vitest run",
+    "test:accounts": "node scripts/check-library.mjs --accounts",
+    "test:admin": "node scripts/check-library.mjs --admin",
+    "test:concurrent": "node scripts/check-library.mjs --concurrent",
+    "test:browser": "npm run test:accounts && node scripts/check-library.mjs && node scripts/check-library.mjs --scoring && node scripts/check-library.mjs --live && node scripts/check-library.mjs --series && node scripts/check-library.mjs --tournament && node scripts/check-library.mjs --rankings",
+    "verify": "npm run lint && npm test && npm run db:generate && npm run db:migrate:test && npm run db:check && npm run build && npm run test:browser",
+    "dev": "next dev -H 127.0.0.1 -p 3000",
+    "share": "node scripts/share.mjs",
+    "build": "prisma generate && next build",
     "start": "next start",
     "lint": "eslint"
   },
   "dependencies": {
+    "@prisma/adapter-mariadb": "^7.10.1",
+    "@prisma/adapter-pg": "^7.10.1",
+    "@prisma/client": "^7.10.1",
+    "cloudinary": "^2.12.0",
+    "date-fns": "^4.4.0",
+    "jose": "^6.3.1",
+    "lucide-react": "^1.94.0",
+    "motion": "^15.0.3",
     "next": "16.5.3",
+    "next-themes": "^0.4.6",
+    "pg": "^8.23.1",
+    "qrcode.react": "4.2.0",
     "react": "19.3.1",
-    "react-dom": "19.3.1"
+    "react-dom": "19.3.1",
+    "react-hook-form": "^7.94.0",
+    "react-is": "^19.3.1",
+    "recharts": "^3.11.3",
+    "sharp": "0.35.6",
+    "sonner": "^2.0.8",
+    "zod": "^4.6.7",
+    "zustand": "^5.1.0"
   },
   "devDependencies": {
+    "@playwright/test": "^1.66.1",
     "@tailwindcss/turbopack": "4.3.3",
     "babel-plugin-react-compiler": "1.0.0",
-    "eslint": "^10",
+    "eslint": "9.39.5",
     "eslint-config-next": "16.5.3",
-    "tailwindcss": "4.3.3"
+    "prisma": "^7.10.1",
+    "tailwindcss": "4.3.3",
+    "vitest": "^5.1.2"
+  },
+  "overrides": {
+    "@prisma/config": {
+      "effect": "3.22.6"
+    }
   }
 }

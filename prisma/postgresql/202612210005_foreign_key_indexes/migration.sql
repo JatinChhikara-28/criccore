@@ -1,0 +1,17 @@
+CREATE INDEX "CompetitionTeam_competitionId_groupId_idx" ON "CompetitionTeam" ("competitionId", "groupId");
+CREATE INDEX "CompetitionTeam_ownerId_teamId_idx" ON "CompetitionTeam" ("ownerId", "teamId");
+CREATE INDEX "Delivery_matchId_bowlerId_idx" ON "Delivery" ("matchId", "bowlerId");
+CREATE INDEX "Delivery_matchId_partnerId_idx" ON "Delivery" ("matchId", "partnerId");
+CREATE INDEX "Delivery_matchId_strikerId_idx" ON "Delivery" ("matchId", "strikerId");
+CREATE INDEX "Dismissal_matchId_playerId_idx" ON "Dismissal" ("matchId", "playerId");
+CREATE INDEX "FieldingEvent_matchId_deliveryId_idx" ON "FieldingEvent" ("matchId", "deliveryId");
+CREATE INDEX "FieldingEvent_matchId_playerId_idx" ON "FieldingEvent" ("matchId", "playerId");
+CREATE INDEX "Innings_matchId_battingTeamId_idx" ON "Innings" ("matchId", "battingTeamId");
+CREATE INDEX "Match_ownerId_competitionId_idx" ON "Match" ("ownerId", "competitionId");
+CREATE INDEX "MatchPlayer_ownerId_matchId_teamId_idx" ON "MatchPlayer" ("ownerId", "matchId", "teamId");
+CREATE INDEX "MatchPlayer_ownerId_playerId_idx" ON "MatchPlayer" ("ownerId", "playerId");
+CREATE INDEX "MatchTeam_ownerId_teamId_idx" ON "MatchTeam" ("ownerId", "teamId");
+CREATE INDEX "Ranking_ownerId_playerId_idx" ON "Ranking" ("ownerId", "playerId");
+CREATE INDEX "ShareLink_ownerId_matchId_idx" ON "ShareLink" ("ownerId", "matchId");
+CREATE INDEX "TeamPlayer_ownerId_playerId_idx" ON "TeamPlayer" ("ownerId", "playerId");
+CREATE INDEX "TeamPlayer_ownerId_teamId_idx" ON "TeamPlayer" ("ownerId", "teamId");

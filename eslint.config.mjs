@@ -7,6 +7,8 @@ const eslintConfig = defineConfig([
   globalIgnores([
     // Default ignores of eslint-config-next:
     ".next/**",
+    ".next-postgres/**",
+    "generated/pg-client/**",
     "out/**",
     "build/**",
     "next-env.d.ts",
