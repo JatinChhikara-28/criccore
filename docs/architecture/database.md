@@ -2,7 +2,7 @@
 
 [Architecture index](README.md) · [Deployment](deployment.md)
 
-CricCore uses PostgreSQL through Prisma. The [schema](../../prisma/schema.prisma) defines the tables and relationships. [lib/db.js](../../lib/db.js) connects through the PostgreSQL adapter with a pool of up to five connections per application process. Run `npm.cmd run db:generate` after changing the schema to refresh the generated client.
+CricCore uses PostgreSQL through Prisma. The [schema](../../prisma/schema.prisma) defines the tables and relationships. [lib/db.js](../../lib/db.js) connects through the PostgreSQL adapter with up to five connections per server process or two per Vercel instance. Run `npm.cmd run db:generate` after changing the schema to refresh the generated client.
 
 ## What gets stored
 
@@ -26,7 +26,7 @@ Suppose Mira plays for Blue on Saturday and Green on Sunday. Add the same `Playe
 | --- | --- | --- |
 | Windows development | `127.0.0.1:55432`, database `criccore`, schema `public` | Local work and inspection |
 | Windows tests | Database `criccore_test` | Disposable integration and browser test data |
-| Supabase | Session pooler, database `postgres`, private schema `criccore` | Hosted application data using the restricted `criccore_app` role |
+| Supabase | Session pooler on the Linux pilot, transaction pooler on Vercel, database `postgres`, private schema `criccore` | Hosted application data using the restricted `criccore_app` role |
 
 Local and hosted records do not sync automatically. Check the target without printing the connection string. `POSTGRES_URL` selects the application connection. [Prisma configuration](../../prisma.config.mjs) uses `POSTGRES_MIGRATION_URL` for schema changes.
 

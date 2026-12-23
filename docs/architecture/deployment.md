@@ -1,6 +1,6 @@
 # Deployment
 
-[Architecture index](README.md) · [Linux pilot commands](../../deploy/README.md) · [Readiness checklist](../production-readiness.md)
+[Architecture index](README.md) · [Vercel setup](../../deploy/vercel.md) · [Linux pilot commands](../../deploy/README.md) · [Readiness checklist](../production-readiness.md)
 
 The application needs a running Next.js server for sessions, API writes and live streams. Using Supabase for data and Cloudinary for images still leaves the web server to host.
 

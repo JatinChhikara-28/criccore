@@ -142,6 +142,8 @@ Browser previews are written to `.next-postgres/*.png` and may be replaced on re
 
 ## Deployment
 
+For Vercel, follow the [import settings, production variables and smoke tests](deploy/vercel.md). The app selects the Mumbai region and uses Supabase transaction pooling on Vercel.
+
 The [Linux pilot runbook](deploy/README.md) covers Docker, nginx, Supabase PostgreSQL and Cloudinary. Review [production readiness](docs/production-readiness.md) and [encrypted backup recovery](docs/backup-recovery.md) before inviting scorers.
 
 <details>

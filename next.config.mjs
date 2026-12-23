@@ -1,6 +1,10 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
-  distDir: ".next-postgres",
+  distDir: process.env.VERCEL === "1" ? ".next" : ".next-postgres",
+  outputFileTracingIncludes: {
+    "/*": ["./prisma/supabase-ca.crt"],
+    "/api/{account,admin,library}": ["./lib/criccore-mail.jpg"],
+  },
   poweredByHeader:false,
   async headers(){
     return [{source:"/:path*",headers:[

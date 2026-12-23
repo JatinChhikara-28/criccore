@@ -27,7 +27,11 @@ export async function checkLive({page,base,browser,match,layout,fixture}) {
     await expect(page.locator("svg").filter({hasText:"Spectator QR code"})).toHaveCount(1);
     await page.reload();
     await expect(link).toHaveValue(address,wait);
-    const stream = viewer.waitForResponse(r => r.url().endsWith("/api/live"));
+    // Simulate a Vercel renewal, then let the real endpoint authorize the next request.
+    await viewer.route("**/api/live",route=>route.fulfill({
+      contentType:"text/event-stream",body:": renew\n\n",headers:{"x-test-renew":"1"},
+    }),{times:1});
+    const stream = viewer.waitForResponse(r => r.url().endsWith("/api/live") && !r.headers()["x-test-renew"]);
     await viewer.goto(address);
     expect((await stream).headers()["content-type"]).toContain("text/event-stream");
     await expect(viewer.locator(".score")).toContainText("0/0",wait);

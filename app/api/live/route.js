@@ -3,6 +3,7 @@ import { standings } from "@/lib/ratings.mjs";
 import { digest, stream, sharedRead } from "@/lib/live";
 import { history, replay, overs } from "@/lib/scoring.mjs";
 
+export const maxDuration = 300;
 const closed = {data:{closed:true}};
 const forbidden = () => new Response(null,{status:403});
 const teamSelect = {side:true,name:true,teamId:true,players:{select:{name:true,playerId:true}}};
