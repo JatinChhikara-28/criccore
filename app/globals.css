@@ -2,6 +2,17 @@
 @source not "../.local-mysql";
 @custom-variant dark (&:where(.dark, .dark *));
 
+.databaseBanner {position:sticky;top:0;z-index:60;text-align:center;background:#0b1e7a;color:white;padding:6px;font:600 13px var(--geist),monospace}
+.databaseBanner[data-mode="cloud"] {background:#ffb547;color:#0a0b10}
+.databaseBanner ~ .adminPage .adminDatabase {display:none}
+.adminVerify {margin:auto;width:min(420px,94vw);padding:24px;color:var(--text);background:white;border:1px solid var(--line);border-radius:24px;box-shadow:var(--elevated)}
+.dark .adminVerify {background:#0b1749}
+.adminVerify::backdrop {background:#02062280;backdrop-filter:blur(5px)}
+.adminVerify input {display:block;width:100%;padding:12px;border:1px solid #829cff;border-radius:14px;font:22px var(--geist),monospace;letter-spacing:.3em}
+.adminVerify button {padding:10px 14px;border:1px solid var(--line);border-radius:40px;font-weight:600;cursor:pointer}
+.adminVerify button:disabled {opacity:.6}
+.adminVerify [role=alert] {background:#ffe6dc;color:#902800;padding:10px;border-radius:14px}
+
 @theme inline {
   --font-sans: var(--instrument), sans-serif;
   --font-serif: var(--accent), serif;

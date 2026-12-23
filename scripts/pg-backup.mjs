@@ -8,6 +8,7 @@ import {pipeline} from "node:stream/promises";
 import {Writable} from "node:stream";
 import {parseEnv} from "node:util";
 import {fileURLToPath} from "node:url";
+import pg from "pg";
 
 process.chdir(fileURLToPath(new URL("../", import.meta.url)));
 const root=join(process.env.LOCALAPPDATA,"CricCore","postgres17");
@@ -62,10 +63,42 @@ async function decrypt(file,output){
 }
 const authenticate=file=>decrypt(file,new Writable({write(chunk,encoding,done){done();}}));
 
-async function backup(){
+async function source(){
   const url=new URL(parseEnv(await readFile(join(root,"supabase.env"),"utf8")).POSTGRES_URL);
   if(url.host!=="aws-0-ap-south-1.pooler.supabase.com:5432" || url.pathname!=="/postgres" ||
-    url.username!=="criccore_app.wwyylyxqnxgvibviozac") throw Error("Unexpected backup source");
+    url.username!=="criccore_app.wwyylyxqnxgvibviozac" ||
+    url.search!=="?sslmode=verify-full&sslrootcert=prisma/supabase-ca.crt") throw Error("Unexpected backup source");
+  return url;
+}
+
+async function publish(operation,succeeded,file){
+  const url=await source();
+  const client=new pg.Client({connectionString:url.href,connectionTimeoutMillis:10000,query_timeout:10000});
+  const stamp=file?.match(/criccore-(\d{4}-\d{2}-\d{2}T\d{2})-(\d{2})-(\d{2})-(\d{3})Z\.pgenc$/);
+  const date=stamp?stamp[1]+":"+stamp[2]+":"+stamp[3]+"."+stamp[4]:null;
+  try {
+    await client.connect();
+    await client.query(`INSERT INTO criccore."BackupStatus" ("operation","snapshotAt","completedAt","succeeded")
+      VALUES ($1,$2,CURRENT_TIMESTAMP AT TIME ZONE 'UTC',$3)
+      ON CONFLICT ("operation") DO UPDATE SET "snapshotAt"=EXCLUDED."snapshotAt",
+      "completedAt"=EXCLUDED."completedAt","succeeded"=EXCLUDED."succeeded"`,[operation,date,succeeded]);
+  } finally {await client.end();}
+}
+
+async function report(operation,file){
+  let ok=false;
+  try {
+    if(operation==="backup") file=await backup();
+    else await verify(file);
+    ok=true;
+    return file;
+  } finally {
+    await publish(operation,ok,file).catch(()=>console.warn("Could not publish backup status. Check the scheduled job locally."));
+  }
+}
+
+async function backup(){
+  const url=await source();
   const stamp=new Date().toISOString().replace(/[:.]/g,"-");
   const file=join(dir,"criccore-"+stamp+".pgenc");
   const part=file+".partial";
@@ -73,7 +106,7 @@ async function backup(){
   cipher.setAAD(magic);
   await writeFile(part,Buffer.concat([magic,nonce]),{flag:"wx"});
   const {child,done}=launch("pg_dump",["-w","-Fc","--no-owner","--no-acl","--schema=criccore",
-    ...["Session","AuthLimit","EmailChallenge"].map(n=>'--exclude-table-data=criccore."'+n+'"')],{
+    ...["Session","AuthLimit","EmailChallenge","BackupStatus"].map(n=>'--exclude-table-data=criccore."'+n+'"')],{
     PGHOST:url.hostname,PGPORT:url.port,PGUSER:url.username,PGDATABASE:"postgres",
     PGPASSWORD:decodeURIComponent(url.password),PGSSLMODE:"verify-full",PGCONNECT_TIMEOUT:"15",
     PGSSLROOTCERT:resolve("prisma/supabase-ca.crt")});
@@ -123,8 +156,8 @@ async function verify(file){
 if(mode==="verify"){
   const name=process.argv[3]??names.at(-1);
   if(!names.includes(name)) throw Error("Choose an existing snapshot filename");
-  await verify(join(dir,name));
+  await report("verify",join(dir,name));
 }else{
-  const file=await backup();
-  if(mode==="daily" && new Date().getDay()===0) await verify(file);
+  const file=await report("backup");
+  if(mode==="daily" && new Date().getDay()===0) await report("verify",file);
 }

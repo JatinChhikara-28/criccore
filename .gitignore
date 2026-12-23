@@ -21,6 +21,7 @@
 # next.js
 /.next/
 /.next-postgres/
+/.next-cloud/
 /generated/pg-client/
 /generated/prisma/
 /out/

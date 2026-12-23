@@ -2,15 +2,17 @@
 
 import { useEffect, useRef, useState } from "react";
 import { Trash2 } from "lucide-react";
+import {useAdminFetch} from "./AdminVerification";
 
-async function request(body) {
-  const res=await fetch("/api/admin",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});
+async function request(send,body,signal) {
+  const res=await send("/api/admin",{signal,method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});
   const result=await res.json();
   if (!res.ok) throw new Error(result.error);
   return result;
 }
 
 function Review({kind,id,close}) {
+  const send=useAdminFetch();
   const dialog=useRef(null);
   const [preview,setPreview]=useState(null);
   const [busy,setBusy]=useState(false);
@@ -20,10 +22,11 @@ function Review({kind,id,close}) {
     const element=dialog.current;
     element.showModal();
     let alive=true;
-    request({kind,id,action:"preview"}).then(r=>{if(alive) setPreview(r.preview);})
+    const controller=new AbortController();
+    request(send,{kind,id,action:"preview"},controller.signal).then(r=>{if(alive) setPreview(r.preview);})
       .catch(e=>{if(alive) setError(e.message);});
-    return ()=>{alive=false;element.close();};
-  },[kind,id]);
+    return ()=>{alive=false;controller.abort();element.close();};
+  },[send,kind,id]);
   async function submit(event) {
     event.preventDefault();
     if (!preview || busy) return;
@@ -31,7 +34,7 @@ function Review({kind,id,close}) {
     setBusy(true);
     setError("");
     try {
-      const result=await request({kind,id,version:preview.version,action:sent?"delete":"send",...fields});
+      const result=await request(send,{kind,id,version:preview.version,action:sent?"delete":"send",...fields});
       if (result.deleted) {
         location.reload();
         return;

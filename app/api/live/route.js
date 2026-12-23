@@ -1,4 +1,5 @@
 import { database } from "@/lib/db";
+import { sessionCookie } from "@/lib/session";
 import { standings } from "@/lib/ratings.mjs";
 import { digest, stream, sharedRead } from "@/lib/live";
 import { history, replay, overs } from "@/lib/scoring.mjs";
@@ -98,7 +99,7 @@ async function overview(db,ownerId,cache) {
 export async function GET(request) {
   const auth = request.headers.get("authorization");
   if (auth) return watch(request,auth.replace(/^Bearer /,""));
-  const token = request.cookies.get("criccore-session")?.value;
+  const token = request.cookies.get(sessionCookie)?.value;
   if (!token) return forbidden();
   const db = database();
   const tokenHash = digest(token);

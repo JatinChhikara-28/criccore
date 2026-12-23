@@ -1,6 +1,6 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
-  distDir: process.env.VERCEL === "1" ? ".next" : ".next-postgres",
+  distDir: process.env.VERCEL === "1" ? ".next" : process.env.CRICCORE_MODE==="cloud"?".next-cloud":".next-postgres",
   outputFileTracingIncludes: {
     "/*": ["./prisma/supabase-ca.crt"],
     "/api/{account,admin,library}": ["./lib/criccore-mail.jpg"],
@@ -15,11 +15,12 @@ const nextConfig = {
     ]}];
   },
   async redirects() {
-    if (process.env.APP_URL !== "http://localhost:3000") return [];
+    const port=process.env.CRICCORE_MODE==="cloud"?"3100":"3000";
+    if (process.env.APP_URL !== "http://localhost:"+port) return [];
     return [{
       source: "/:path*",
-      has: [{ type: "header", key: "host", value: "127[.]0[.]0[.]1:3000" }],
-      destination: "http://localhost:3000/:path*",
+      has: [{ type: "header", key: "host", value: "127[.]0[.]0[.]1:"+port }],
+      destination: "http://localhost:"+port+"/:path*",
       permanent: false,
     }];
   },

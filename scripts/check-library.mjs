@@ -92,7 +92,7 @@ try {
     expect(response.status()).toBe(201);
     if (admin) {
       const {checkAdmin}=await import("./check-admin.mjs");
-      await checkAdmin({page,base,browser,db,admin,inbox,match:await response.json()});
+      await checkAdmin({page,base,browser,db,admin,inbox,match:await response.json(),password,email:emails[0]});
     } else if (process.argv.includes("--concurrent")) {
       const {checkConcurrent}=await import("./check-concurrent.mjs");
       await checkConcurrent({page,base,match:await response.json()});

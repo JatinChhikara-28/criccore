@@ -2,7 +2,7 @@ import { createHash, randomUUID } from "node:crypto";
 import { expect } from "@playwright/test";
 import { blank } from "../lib/scoring.mjs";
 
-export async function checkAdmin({page,base,browser,db,admin,inbox,match}) {
+export async function checkAdmin({page,base,browser,db,admin,inbox,match,password,email}) {
   const digest=s=>createHash("sha256").update(s).digest("hex");
   const root=await browser.newPage({viewport:{width:390,height:850}});
   const endpoint=base+"/api/admin";
@@ -22,9 +22,43 @@ export async function checkAdmin({page,base,browser,db,admin,inbox,match}) {
     createdAt:new Date(Date.now()-3600000),expiresAt:new Date(Date.now()+3600000)}});
   await root.context().addCookies([{url:base,name:"criccore-session",value:token}]);
   expect((await post(preview)).status()).toBe(403);
-  await db.session.update({where:{tokenHash},data:{createdAt:new Date()}});
+  expect((await post({action:"verificationCode"},page)).status()).toBe(403);
+  await root.goto(base+"/admin");
+  await root.getByRole("button",{name:"CSV",exact:true}).click();
+  await root.getByText("Send verification code").click();
+  await expect(root.getByLabel("Admin code")).toBeVisible();
+  const otp=inbox.get(admin.email);
+  await root.getByLabel("Admin code").fill(otp==="000000"?"000001":"000000");
+  await root.getByText("Verify and continue").click();
+  await expect(root.getByText(/Invalid or expired code/)).toBeVisible();
+  expect((await post(preview)).status()).toBe(403);
+  await root.getByLabel("Admin code").fill(otp);
+  const download=root.waitForEvent("download",{timeout:10000});
+  await root.getByText("Verify and continue").click();
+  expect((await download).suggestedFilename()).toContain(".csv");
+  expect((await post({action:"verifyAccess",code:otp})).status()).toBe(400);
+  inbox.delete(admin.email);
   const {id,ownerId,teams}=match;
   const [a,b]=teams;
+  const get=async kind=>root.request.get(endpoint+"?kind="+kind);
+  expect((await page.request.get(endpoint+"?kind=user&format=csv")).status()).toBe(403);
+  expect((await post({action:"suspend",id:ownerId},page)).status()).toBe(403);
+  expect((await post({action:"suspend",id:admin.id})).status()).toBe(403);
+  const usage=await (await get("overview")).json();
+  expect(usage.bytes).toBeGreaterThan(0);
+  expect(usage.sizes.length).toBeGreaterThanOrEqual(24);
+  const accounts=await (await get("user&q="+encodeURIComponent(email))).json();
+  expect(accounts.rows).toHaveLength(1);
+  expect(JSON.stringify(accounts)).not.toMatch(/passwordHash|googleId|tokenHash/);
+  const sessions=await (await get("session&q="+encodeURIComponent(email))).json();
+  expect(sessions.rows[0].ownerId).toBe(ownerId);
+  expect(JSON.stringify(sessions)).not.toContain("tokenHash");
+  const csv=await (await get("user&format=csv")).text();
+  expect(csv).toContain(email);
+  expect(csv).not.toContain(password);
+  const excel=await get("player&format=xlsx");
+  expect(excel.status()).toBe(200);
+  expect((await excel.body()).subarray(0,2).toString()).toBe("PK");
   const ball={...blank,innings:1,striker:a.players[0].playerId,partner:a.players[1].playerId,
     bowler:b.players[0].playerId,dismissal:"CAUGHT",fielder:b.players[1].playerId};
   const score=await page.request.post(base+"/api/score",{headers,data:{id,revision:0,command:{type:"add",ball}}});
@@ -46,6 +80,30 @@ export async function checkAdmin({page,base,browser,db,admin,inbox,match}) {
   expect((await post({...target,action:"send",version:first.version})).status()).toBe(409);
   const {version}= (await (await post(preview)).json()).preview;
   await root.goto(base+"/admin");
+  await expect(root.getByText("Backup status")).toBeVisible();
+  await root.getByRole("button",{name:"Teams",exact:true}).click();
+  await root.locator("article").filter({hasText:"Stars"}).getByText("Edit team").first().click();
+  await expect(root.locator(".adminRoster input")).toHaveCount(5);
+  await root.locator(".adminRoster input").first().uncheck();
+  await root.getByText("Save changes").click();
+  await expect(root.getByText("Changes saved.")).toBeVisible();
+  expect(await db.teamPlayer.count({where:{teamId:a.teamId}})).toBe(2);
+  expect(await db.matchPlayer.count({where:{matchId:id}})).toBe(5);
+  const foreign=await db.player.create({data:{ownerId:admin.id,name:"Other scorer"}});
+  expect((await post({action:"team",id:a.teamId,ownerId,name:"Changed",players:[foreign.id]})).status()).toBe(400);
+  const playerId=a.players[0].playerId;
+  expect((await post({action:"player",id:playerId,ownerId,name:"Alex R",role:"BOWLER"})).status()).toBe(200);
+  expect((await db.player.findUnique({where:{id:playerId}})).name).toBe("Alex R");
+  await expect(root.getByText("Backup status")).toBeVisible();
+  await root.getByRole("button",{name:"Glass Cobalt"}).click();
+  for (const width of [320,390,1024,1280]) {
+    await root.setViewportSize({width,height:850});
+    expect(await root.evaluate(()=>document.documentElement.scrollWidth)).toBe(width);
+  }
+  await root.screenshot({path:".next-postgres/admin-demo.png",fullPage:true});
+  await root.getByRole("button",{name:"Light",exact:true}).click();
+  await root.screenshot({path:".next-postgres/admin-light.png",fullPage:true});
+  await root.getByRole("button",{name:"Matches",exact:true}).click();
   await root.locator("article").filter({hasText:"Scorer #"+ownerId+" "}).getByText("Delete match").click({timeout:8000});
   await expect(root.getByText(/cannot be undone/)).toBeVisible();
   await root.getByText("Send email code").click();
@@ -81,5 +139,15 @@ export async function checkAdmin({page,base,browser,db,admin,inbox,match}) {
   }
   expect(await db.team.count({where:{ownerId}})).toBe(2);
   expect(await db.player.count({where:{ownerId}})).toBe(5);
+  const login=()=>page.request.post(base+"/api/library",{headers,form:{action:"login",email,password}});
+  expect((await post({action:"revoke",id:sessions.rows[0].id,ownerId})).status()).toBe(200);
+  expect((await (await page.request.get(base+"/api/library")).json()).user).toBeNull();
+  expect((await login()).status()).toBe(200);
+  expect((await post({action:"suspend",id:ownerId})).status()).toBe(200);
+  expect(await db.session.count({where:{userId:ownerId}})).toBe(0);
+  expect((await login()).status()).toBe(403);
+  expect((await post({action:"reactivate",id:ownerId})).status()).toBe(200);
+  expect((await login()).status()).toBe(200);
+  console.log("Usage, roster isolation, profiles, exports, revocation, suspension and reactivation passed.");
   console.log("Admin scope, freshness, OTP, deletion, fixture replay, locks and preserved library passed.");
 }

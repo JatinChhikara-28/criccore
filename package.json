@@ -29,6 +29,8 @@
     "test:browser": "npm run test:accounts && node scripts/check-library.mjs && node scripts/check-library.mjs --scoring && node scripts/check-library.mjs --live && node scripts/check-library.mjs --series && node scripts/check-library.mjs --tournament && node scripts/check-library.mjs --rankings",
     "verify": "npm run lint && npm test && npm run db:generate && npm run db:migrate:test && npm run db:check && npm run build && npm run test:browser",
     "dev": "next dev -H 127.0.0.1 -p 3000",
+    "dev:local": "node scripts/launch.mjs local",
+    "admin:cloud": "node scripts/launch.mjs cloud",
     "share": "node scripts/share.mjs",
     "build": "prisma generate && next build",
     "start": "next start",
@@ -54,6 +56,7 @@
     "recharts": "^3.11.3",
     "sharp": "0.35.6",
     "sonner": "^2.0.8",
+    "write-excel-file": "^4.1.23",
     "zod": "^4.6.7",
     "zustand": "^5.1.0"
   },

@@ -1,0 +1,41 @@
+.adminPage {overflow-wrap:anywhere}
+.adminMetrics,.adminHealth {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.adminMetrics button {display:grid;grid-template-columns:auto 1fr;align-items:center;gap:6px 10px;text-align:left;font-weight:600}
+.adminMetrics button:hover,.adminAction:hover {border-color:#829dff}
+.adminMetrics strong,.adminMetrics small {grid-column:1/-1}
+.adminMetrics strong {font-size:32px;letter-spacing:-.05em}
+.adminHealth {grid-template-columns:repeat(2,minmax(0,1fr))}
+.adminHealth .panel-head {margin-bottom:6px}
+.usage,.adminBackup,.adminTools,.adminRow,.adminTools form,.adminAction,.adminRoster label {display:flex;align-items:center;gap:10px}
+.usage {font-size:12px;margin-top:10px}
+.usage span {width:32%}
+.usage meter {min-width:18px;flex:1;border:0;background:none}
+.usage meter::-webkit-meter-bar {background:#91a4ff33;border:0}
+.usage meter::-webkit-meter-optimum-value {background:#5579ff;border-radius:20px}
+.adminBackup,.adminRow {justify-content:space-between;padding:14px 0;border-top:1px solid var(--line);flex-wrap:wrap}
+.adminBackup small {width:100%}
+.adminPage .badge,.adminAction {border-radius:99px;background:#899fff22;padding:7px 12px;font-size:13px;font-weight:600}
+.adminAction {border:1px solid #899fff42;min-height:40px}
+.adminPage .badge.ok {background:#c7fae7;color:#08573f}
+.adminPage .badge.warn {background:#ffe1d9;color:#882909}
+.adminPage .choices.adminTabs {margin-top:0}
+.adminRow {margin-top:6px}
+.adminRow>div {flex:1 1 230px;min-width:0}
+.adminRow h3 {font-size:17px;font-weight:600}
+.adminTools {flex-wrap:wrap;margin:12px 0}
+.adminTools form {flex:1 1 215px;max-width:480px;margin-right:auto}
+.adminTools .round {flex-shrink:0}
+.adminRoster {max-height:32vh;overflow:auto}
+.adminRoster label {padding:6px}
+.adminRoster input {margin:0;flex-shrink:0}
+.adminPage [role=status] {margin-top:10px}
+@media(max-width:810px){
+  .adminMetrics {grid-template-columns:repeat(2,minmax(0,1fr))}
+  .adminHealth {grid-template-columns:minmax(0,1fr)}
+}
+@media(max-width:480px){
+  .adminMetrics {gap:8px}
+  .adminMetrics button {padding:12px;font-size:12px;gap:6px}
+  .adminMetrics strong {font-size:25px}
+  .adminPage .adminTabs button {font-size:13px;padding:8px 11px}
+}

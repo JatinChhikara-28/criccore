@@ -2,6 +2,7 @@ import { Geist_Mono, Instrument_Sans, Instrument_Serif } from "next/font/google"
 import { ThemeProvider } from "next-themes";
 import { headers } from "next/headers";
 import "./globals.css";
+import AdminVerification from "@/Components/AdminVerification";
 
 const sans = Instrument_Sans({variable:"--instrument", subsets:["latin"]});
 const serif = Instrument_Serif({variable:"--accent", weight:"400", style:"italic", subsets:["latin"]});
@@ -20,7 +21,11 @@ export default async function RootLayout({ children }) {
       <body>
         <ThemeProvider nonce={nonce} attribute="class" defaultTheme="light" enableSystem={false}
           storageKey="criccore-theme">
-          {children}
+          {["local","cloud"].includes(process.env.CRICCORE_MODE) &&
+            <div className="databaseBanner" data-mode={process.env.CRICCORE_MODE}>
+              {process.env.CRICCORE_MODE==="cloud"?"Supabase · LIVE DATA · Changes affect all scorers":"Local PostgreSQL · Development"}
+            </div>}
+          <AdminVerification>{children}</AdminVerification>
         </ThemeProvider>
       </body>
     </html>

@@ -51,6 +51,7 @@ model User {
   email          String        @unique @db.VarChar(254)
   passwordHash   String?
   verifiedAt     DateTime?
+  suspendedAt    DateTime?
   googleId       String?       @unique @db.VarChar(255)
   displayName    String?       @db.VarChar(80)
   avatar         Bytes?
@@ -64,6 +65,13 @@ model User {
   competitions   Competition[]
   matches        Match[]
   links          ShareLink[]
+}
+
+model BackupStatus {
+  operation   String    @id
+  snapshotAt  DateTime?
+  completedAt DateTime
+  succeeded   Boolean
 }
 
 model Session {

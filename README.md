@@ -72,6 +72,8 @@ npm.cmd run dev
 
 Open [CricCore on localhost](http://localhost:3000), choose **Profile → Create account**, verify your email and select **New match**.
 
+On the configured Windows machine, use `npm run dev:local` for local data or `npm run admin:cloud` for [live Supabase administration](http://localhost:3100/admin). Check the database banner before changing records. See [database selection and verification](docs/ACCOUNTS.md#choose-the-database-on-windows).
+
 <details>
 <summary><strong>Share a local production build through ngrok</strong></summary>
 
